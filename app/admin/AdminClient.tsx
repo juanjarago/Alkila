@@ -176,6 +176,7 @@ function AdminNumberField({
 
 export default function AdminClient() {
   const [shellyBusy, setShellyBusy] = useState(false);
+  const [shellyOnline, setShellyOnline] = useState<boolean | null>(null);
   const [shellyResult, setShellyResult] = useState("");
   const [token, setToken] = useState("");
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -468,17 +469,20 @@ export default function AdminClient() {
 
         {isAuthorized && <section className="mt-6 rounded-2xl border border-orange-200 bg-white p-4">
           <h2 className="font-bold text-[#1F3D2B]">Automatización · Shelly 1 Gen3</h2>
-          <p className="my-2 text-sm text-gray-600">Prueba de conexión y estado del relé, sin activar equipos.</p>
-          <button type="button" disabled={shellyBusy} className="rounded-xl bg-[#1F3D2B] px-4 py-2 font-semibold text-white disabled:opacity-50" onClick={async () => {
+          <p className="my-2 text-sm text-gray-600">Consulta y control remoto del relé.</p>
+          <div className="flex flex-wrap gap-2">
+          {(["status","on","off"] as const).map(action => <button key={action} type="button" disabled={shellyBusy || (action!=="status" && shellyOnline!==true)} className={`rounded-xl px-4 py-2 font-semibold text-white disabled:opacity-50 ${action==="off"?"bg-red-700":action==="on"?"bg-green-700":"bg-[#1F3D2B]"}`} onClick={async () => {
             setShellyBusy(true); setShellyResult("Consultando...");
             try {
-              const res=await fetch("/api/admin/shelly",{method:"POST",headers:{"x-admin-token":token}});
+              const res=await fetch("/api/admin/shelly",{method:"POST",headers:{"x-admin-token":token,"Content-Type":"application/json"},body:JSON.stringify({action})});
               const d=await res.json();
               if(!res.ok) throw new Error(d.error || "Error de conexión");
-              setShellyResult("Cloud responde. Dispositivo: "+(d.online===true?"En línea":d.online===false?"Desconectado":"Sin confirmar")+". Relé: "+(d.output===true?"Encendido":d.output===false?"Apagado":"Sin confirmar"));
-            } catch(e) {setShellyResult(e instanceof Error?e.message:"Error de conexión");} finally {setShellyBusy(false);}
-          }}>{shellyBusy?"Consultando...":"Probar conexión Shelly"}</button>
-          <p role="status" className="mt-2 text-sm">{shellyResult}</p>
+              setShellyOnline(d.online===true);
+              setShellyResult("Dispositivo: "+(d.online===true?"En línea":d.online===false?"Desconectado":"Sin confirmar")+". Relé: "+(d.output===true?"Encendido":d.output===false?"Apagado":"Sin confirmar"));
+            } catch(e) {setShellyOnline(null);setShellyResult(e instanceof Error?e.message:"Error de conexión");} finally {setShellyBusy(false);}
+          }}>{action==="status"?"Consultar estado":action==="on"?"Encender":"Apagar"}</button>)}
+          </div>
+          <p role="status" className="mt-2 text-sm">{shellyResult || "Consulta el estado para habilitar los controles."}</p>
         </section>}
         <section className="mt-8 grid gap-4 lg:grid-cols-3">
           {properties.map((property) => {
