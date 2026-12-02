@@ -175,6 +175,8 @@ function AdminNumberField({
 }
 
 export default function AdminClient() {
+  const [shellyBusy, setShellyBusy] = useState(false);
+  const [shellyResult, setShellyResult] = useState("");
   const [token, setToken] = useState("");
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [reservations, setReservations] = useState<ReservationRow[]>([]);
@@ -464,6 +466,20 @@ export default function AdminClient() {
           </div>
         )}
 
+        {isAuthorized && <section className="mt-6 rounded-2xl border border-orange-200 bg-white p-4">
+          <h2 className="font-bold text-[#1F3D2B]">Automatización · Shelly 1 Gen3</h2>
+          <p className="my-2 text-sm text-gray-600">Prueba de conexión y estado del relé, sin activar equipos.</p>
+          <button type="button" disabled={shellyBusy} className="rounded-xl bg-[#1F3D2B] px-4 py-2 font-semibold text-white disabled:opacity-50" onClick={async () => {
+            setShellyBusy(true); setShellyResult("Consultando...");
+            try {
+              const res=await fetch("/api/admin/shelly",{method:"POST",headers:{"x-admin-token":token}});
+              const d=await res.json();
+              if(!res.ok) throw new Error(d.error || "Error de conexión");
+              setShellyResult("Cloud responde. Dispositivo: "+(d.online===true?"En línea":d.online===false?"Desconectado":"Sin confirmar")+". Relé: "+(d.output===true?"Encendido":d.output===false?"Apagado":"Sin confirmar"));
+            } catch(e) {setShellyResult(e instanceof Error?e.message:"Error de conexión");} finally {setShellyBusy(false);}
+          }}>{shellyBusy?"Consultando...":"Probar conexión Shelly"}</button>
+          <p role="status" className="mt-2 text-sm">{shellyResult}</p>
+        </section>}
         <section className="mt-8 grid gap-4 lg:grid-cols-3">
           {properties.map((property) => {
             const rule =
