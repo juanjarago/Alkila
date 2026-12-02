@@ -177,6 +177,7 @@ function AdminNumberField({
 export default function AdminClient() {
   const [shellyBusy, setShellyBusy] = useState(false);
   const [shellyOnline, setShellyOnline] = useState<boolean | null>(null);
+  const [jacuzziOn, setJacuzziOn] = useState<boolean | null>(null);
   const [shellyResult, setShellyResult] = useState("");
   const [token, setToken] = useState("");
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -468,8 +469,21 @@ export default function AdminClient() {
         )}
 
         {isAuthorized && <section className="mt-6 rounded-2xl border border-orange-200 bg-white p-4">
-          <h2 className="font-bold text-[#1F3D2B]">Automatización · Shelly 1 Gen3</h2>
-          <p className="my-2 text-sm text-gray-600">Consulta y control remoto del relé.</p>
+          <div className="mb-4 flex items-center gap-4">
+            <div className={`rounded-2xl p-3 ${jacuzziOn===true?"bg-emerald-100 text-emerald-800":"bg-gray-100 text-gray-500"}`}>
+              <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 34h50l-5 15a8 8 0 0 1-8 6H20a8 8 0 0 1-8-6L7 34Z M5 34h54 M18 55v4 M46 55v4"/>
+                <path d="M13 28q5-5 10 0t10 0t10 0t10 0 M20 20c-6-5 6-8 0-14 M32 20c-6-5 6-8 0-14 M44 20c-6-5 6-8 0-14"/>
+                <circle cx="23" cy="43" r="2"/><circle cx="32" cy="46" r="2"/><circle cx="41" cy="41" r="2"/>
+              </svg>
+            </div>
+            <div className="flex-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Automatización</p>
+              <h2 className="text-xl font-bold text-[#1F3D2B]">Jacuzzi</h2>
+              <p role="status" className={`mt-1 font-semibold ${jacuzziOn===true?"text-emerald-700":"text-gray-600"}`}>{shellyBusy?"Actualizando…":jacuzziOn===true?"● Encendido":jacuzziOn===false?"● Apagado":"Estado sin confirmar"}</p>
+              <p className="text-xs text-gray-500">{shellyOnline===true?"Conectado":shellyOnline===false?"Desconectado":"Conexión sin confirmar"}</p>
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2">
           {(["status","on","off"] as const).map(action => <button key={action} type="button" disabled={shellyBusy || (action!=="status" && shellyOnline!==true)} className={`rounded-xl px-4 py-2 font-semibold text-white disabled:opacity-50 ${action==="off"?"bg-red-700":action==="on"?"bg-green-700":"bg-[#1F3D2B]"}`} onClick={async () => {
             setShellyBusy(true); setShellyResult("Consultando...");
@@ -477,10 +491,11 @@ export default function AdminClient() {
               const res=await fetch("/api/admin/shelly",{method:"POST",headers:{"x-admin-token":token,"Content-Type":"application/json"},body:JSON.stringify({action})});
               const d=await res.json();
               if(!res.ok) throw new Error(d.error || "Error de conexión");
-              setShellyOnline(d.online===true);
+              setShellyOnline(typeof d.online==="boolean"?d.online:null);
+              setJacuzziOn(d.online===true&&typeof d.output==="boolean"?d.output:null);
               setShellyResult("Dispositivo: "+(d.online===true?"En línea":d.online===false?"Desconectado":"Sin confirmar")+". Relé: "+(d.output===true?"Encendido":d.output===false?"Apagado":"Sin confirmar"));
-            } catch(e) {setShellyOnline(null);setShellyResult(e instanceof Error?e.message:"Error de conexión");} finally {setShellyBusy(false);}
-          }}>{action==="status"?"Consultar estado":action==="on"?"Encender":"Apagar"}</button>)}
+            } catch(e) {setShellyOnline(null);setJacuzziOn(null);setShellyResult(e instanceof Error?e.message:"Error de conexión");} finally {setShellyBusy(false);}
+          }}>{action==="status"?"Actualizar estado":action==="on"?"Encender jacuzzi":"Apagar jacuzzi"}</button>)}
           </div>
           <p role="status" className="mt-2 text-sm">{shellyResult || "Consulta el estado para habilitar los controles."}</p>
         </section>}
