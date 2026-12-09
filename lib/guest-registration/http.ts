@@ -8,8 +8,7 @@ export function registrationResponse(data: unknown, status = 200) {
   } });
 }
 
-export async function registrationBody(req: Request) {
-  const limit = 32768;
+export async function registrationBody(req: Request, limit = 32768) {
   if (Number(req.headers.get("content-length")) > limit) throw new RegistrationError("La solicitud es demasiado grande.", 413);
   const reader = req.body?.getReader();
   if (!reader) throw new RegistrationError("No se recibieron datos.");
