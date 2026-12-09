@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { supabaseRequest } from "@/lib/booking/store";
+import { saveAirbnbNotice } from "@/lib/airbnb-mail/store";
 import { processAirbnbMail } from "@/lib/airbnb-mail/parse";
 import { registrationBody, registrationFailure, registrationResponse } from "@/lib/guest-registration/http";
 import { RegistrationError } from "@/lib/guest-registration/validation";
@@ -20,13 +20,8 @@ export async function POST(req: Request) {
     // discarded after extraction. This route has no TRA transport.
     const result = processAirbnbMail(await registrationBody(req, 160000));
     if (!result) return registrationResponse({ status: "ignored", traRequests: 0 });
-    const { messageId, kind, status, receivedAt, ...details } = result;
-    const rows = await supabaseRequest<Array<{ message_key: string }>>(
-      "airbnb_mail_events?on_conflict=message_key&select=message_key", {
-        method: "POST", headers: { Prefer: "return=representation,resolution=ignore-duplicates" },
-        body: JSON.stringify({ message_key: hash(messageId).toString("hex"), event_kind: kind, status, received_at: receivedAt, details }),
-      });
-    return registrationResponse({ status: rows.length ? status : "duplicate", kind, traRequests: 0 }, 202);
+    const status = await saveAirbnbNotice(result);
+    return registrationResponse({ status, kind: result.kind, traRequests: 0 }, 202);
   } catch (error) {
     if (error instanceof RegistrationError) return registrationFailure(error);
     return registrationResponse({ error: "No se pudo guardar el aviso de Airbnb." }, 503);

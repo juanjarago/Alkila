@@ -1,7 +1,7 @@
 import { guestProperties } from "../guest-registration/model";
 
 type EventType = "confirmed" | "updated" | "cancelled";
-const mailbox = "reservas@alkila.co";
+export const airbnbMailbox = "reservas@alkila.co";
 const sender = "automated@airbnb.com";
 
 const listings = [
@@ -110,17 +110,21 @@ function readNightlySubtotal(text: string) {
   return normalized && Number.isFinite(number) && number > 0 && number < 1000000000 ? number : null;
 }
 
+export function classifyAirbnbNotice(from: unknown, subject: unknown) {
+  if (inboxAddress(from) !== sender || typeof subject !== "string" || subject.length > 300) return null;
+  return patterns.find(([, pattern]) => pattern.test(clean(subject).trim()))?.[0] ?? null;
+}
+
 export function processAirbnbMail(value: unknown): ProcessedAirbnbMail | null {
   const input = record(value);
-  if (inboxAddress(input.from) !== sender || inboxAddress(input.to) !== mailbox) return null;
+  const kind = classifyAirbnbNotice(input.from, input.subject);
+  if (!kind || inboxAddress(input.to) !== airbnbMailbox) return null;
   if (typeof input.subject !== "string" || typeof input.text !== "string" ||
       typeof input.messageId !== "string" || typeof input.receivedAt !== "string") return null;
   if (input.subject.length > 300 || input.text.length > 120000 ||
       !/^[\x21-\x7e]{3,400}$/.test(input.messageId) || !Number.isFinite(Date.parse(input.receivedAt))) return null;
 
   const subject = clean(input.subject).trim();
-  const kind = patterns.find(([, pattern]) => pattern.test(subject))?.[0];
-  if (!kind) return null;
   const text = clean(input.text);
   const receivedAt = new Date(input.receivedAt).toISOString();
   const listing = identifyListing(text);

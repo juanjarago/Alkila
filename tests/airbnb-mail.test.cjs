@@ -141,3 +141,96 @@ test("persists only extracted data, rejects duplicate mail and never calls TRA",
   assert.equal(rows.size, 1);
   assert.ok(!JSON.stringify([...rows.values()]).includes("huésped ficticio"));
 });
+
+const { mailboxConfig, syncAirbnbMailbox } = require("../lib/airbnb-mail/graph.ts");
+const { GET: syncRoute } = require("../app/api/integrations/airbnb-mail/sync/route.ts");
+
+const graphSettings = {
+  ALKILA_GRAPH_TENANT_ID: "00000000-0000-0000-0000-000000000001",
+  ALKILA_GRAPH_CLIENT_ID: "00000000-0000-0000-0000-000000000002",
+  ALKILA_GRAPH_CLIENT_SECRET: "synthetic-secret-never-sent",
+  ALKILA_AIRBNB_MAIL_START_AT: "2026-11-25T00:00:00Z",
+};
+const now = new Date("2026-11-27T04:00:00Z");
+const graphMailbox = "/v1.0/users/reservas@alkila.co";
+const sourceAddress = { emailAddress: { address: "automated@airbnb.com" } };
+const bookingCard = { id: "mock-confirmation", subject: input.subject, from: sourceAddress,
+  receivedDateTime: input.receivedAt };
+
+function graphMock(pages, messages) {
+  const save = global.fetch;
+  const activity = [];
+  global.fetch = async (address, options) => {
+    const url = new URL(address);
+    activity.push({ host: url.hostname, path: decodeURIComponent(url.pathname) });
+    if (url.hostname === "login.microsoftonline.com") {
+      assert.equal(url.pathname, "/" + graphSettings.ALKILA_GRAPH_TENANT_ID + "/oauth2/v2.0/token");
+      assert.equal(options.method, "POST");
+      assert.equal(options.body.get("grant_type"), "client_credentials");
+      return Response.json({ access_token: "mock-access-token", token_type: "Bearer" });
+    }
+    if (url.hostname === "graph.microsoft.com") {
+      assert.equal(options.headers.Authorization, "Bearer mock-access-token");
+      assert.equal(options.headers.Prefer, 'outlook.body-content-type="text"');
+      const path = decodeURIComponent(url.pathname);
+      if (path === graphMailbox + "/mailFolders/inbox/messages") {
+        assert.equal(url.searchParams.get("$select"), "id,subject,from,receivedDateTime");
+        return Response.json(pages[url.searchParams.get("$skiptoken") || "initial"]);
+      }
+      assert.ok(path.startsWith(graphMailbox + "/messages/"));
+      const message = messages[path.slice((graphMailbox + "/messages/").length)];
+      assert.ok(message, "never fetches full content of unselected messages");
+      return Response.json(message);
+    }
+    return save(address, options);
+  };
+  return activity;
+}
+
+test("Graph can ingest both houses, skip unrelated mail and replay without writing twice", async () => {
+  const updated = { ...bookingCard, id: "mock-update", subject: "Reservación actualizada" };
+  const activity = graphMock({
+    initial: { value: [
+      bookingCard, { ...bookingCard, id: "ignored", from: { emailAddress: { address: "otro@example.invalid" } } },
+      { ...bookingCard, id: "old", receivedDateTime: "2026-11-15T00:00:00Z" },
+    ], "@odata.nextLink": "https://graph.microsoft.com/v1.0/users/reservas%40alkila.co/mailFolders/inbox/messages?$select=id,subject,from,receivedDateTime&$skiptoken=next" },
+    next: { value: [updated] },
+  }, {
+    "mock-confirmation": { internetMessageId: input.messageId, body: { contentType: "text", content: input.text } },
+    "mock-update": { internetMessageId: "<synthetic-update@example.invalid>", body: { contentType: "text",
+      content: "Los Cucús 2\nhttps://www.airbnb.com.co/hosting/reservations/details/HMTEST0002" } },
+  });
+  const config = mailboxConfig(graphSettings);
+  const first = await syncAirbnbMailbox(config, now);
+  assert.deepEqual({ ...first, since: undefined },
+    { accepted: 1, review: 1, duplicate: 0, ignored: 2, traRequests: 0, scanComplete: true, since: undefined });
+  assert.equal((await syncAirbnbMailbox(config, now)).duplicate, 2);
+  assert.equal(rows.size, 2);
+  assert.deepEqual([...rows.values()].map(row => row.details.propertySlug), [
+    "finca-anapoima-22-personas", "casa-campestre-anapoima-16-personas",
+  ]);
+  assert.ok(activity.every(event => ["login.microsoftonline.com", "graph.microsoft.com", "db.example.invalid"].includes(event.host)));
+  assert.ok(!JSON.stringify([...rows.values()]).includes("huésped ficticio"));
+});
+
+test("Graph rejects links to an attacker or another mailbox before sending a token", async () => {
+  for (const next of [
+    "https://attacker.example.invalid/v1.0/",
+    "https://graph.microsoft.com/v1.0/users/another@example.invalid/mailFolders/inbox/messages",
+  ]) {
+    const activity = graphMock({ initial: { value: [], "@odata.nextLink": next } }, {});
+    await assert.rejects(() => syncAirbnbMailbox(mailboxConfig(graphSettings), now), /destino/);
+    assert.equal(activity.length, 2);
+  }
+});
+
+test("scheduled endpoint stays closed without a secret and scoped Graph configuration", async () => {
+  const query = (secret) => new Request("https://alkila.example.invalid/api/integrations/airbnb-mail/sync", {
+    headers: secret ? { authorization: "Bearer " + secret } : {},
+  });
+  delete process.env.CRON_SECRET;
+  assert.equal((await syncRoute(query())).status, 503);
+  process.env.CRON_SECRET = "cron-secret-for-tests-only";
+  assert.equal((await syncRoute(query("wrong-secret"))).status, 401);
+  assert.equal((await syncRoute(query(process.env.CRON_SECRET))).status, 503);
+});
