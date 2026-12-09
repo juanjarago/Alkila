@@ -152,7 +152,7 @@ export const properties: Property[] = [
   },
   {
     slug: "finca-anapoima-22-personas",
-    title: "Finca en Anapoima para 24 personas con piscina, jacuzzi y zonas sociales",
+    title: "Los Cucús",
     shortTitle: "Finca grande (hasta 24)",
     staysListingId: "669c05fb930a3f38680ebda",
     capacity: 24,
