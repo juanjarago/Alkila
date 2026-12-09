@@ -99,7 +99,7 @@ export const properties: Property[] = [
   },
   {
     slug: "casa-campestre-anapoima-16-personas",
-    title: "Casa campestre en Anapoima para 16 personas con piscina y jacuzzi",
+    title: "Los Cucús 2",
     shortTitle: "Casa campestre (hasta 16)",
     staysListingId: "6671ff4283f5440237f54aa5",
     capacity: 16,
