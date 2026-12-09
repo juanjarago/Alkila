@@ -12,7 +12,7 @@ function supabaseConfig() {
   return { url: url.replace(/\/$/, ""), key };
 }
 
-async function supabaseRequest<T>(
+export async function supabaseRequest<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
