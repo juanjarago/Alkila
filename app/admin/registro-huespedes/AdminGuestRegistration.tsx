@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { channels, colombiaDate, documents, guestProperties,
-  type AdminRegistration, type Channel, type Guest, type SimulationResult } from "@/lib/guest-registration/model";
+  type AdminRegistration, type Channel, type GroupIntake, type Guest, type SimulationResult } from "@/lib/guest-registration/model";
 
 const field = "mt-1.5 w-full rounded-xl border border-stone-400 bg-white px-3 py-2.5 text-[#17332A]";
 const panel = "space-y-4 rounded-2xl border border-[#D6D0C1] bg-white p-5";
@@ -16,8 +16,8 @@ type Draft = { propertySlug: string; channel: Channel; code: string; arrival: st
 const initial: Draft = { propertySlug: guestProperties[0].slug, channel: "airbnb",
   code: "", arrival: "", departure: "", expectedGuests: "", accommodationCop: "" };
 
-async function adminRequest<T>(token: string, body?: object): Promise<T> {
-  const response = await fetch(endpoint, { method: body ? "POST" : "GET", cache: "no-store",
+async function adminRequest<T>(token: string, body?: object, view?: "groups"): Promise<T> {
+  const response = await fetch(view ? `${endpoint}?view=${view}` : endpoint, { method: body ? "POST" : "GET", cache: "no-store",
     headers: { "x-admin-token": token, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error || "No fue posible completar la solicitud."), { status: response.status });
@@ -32,7 +32,8 @@ export default function AdminGuestRegistration() {
   const [message, setMessage] = useState("");
   const [draft, setDraft] = useState<Draft>(initial);
   const [registrations, setRegistrations] = useState<AdminRegistration[]>([]);
-  const [review, setReview] = useState<{ registration: AdminRegistration; guests: Guest[] } | null>(null);
+  const [groups, setGroups] = useState<GroupIntake[] | null>(null);
+  const [review, setReview] = useState<{ registration: AdminRegistration | GroupIntake; guests: Guest[] } | null>(null);
   const [latest, setLatest] = useState<AdminRegistration | null>(null);
   const property = guestProperties.find(item => item.slug === draft.propertySlug) ?? guestProperties[0];
 
@@ -45,6 +46,7 @@ export default function AdminGuestRegistration() {
       if (e instanceof Error && "status" in e && e.status === 401) {
         setActive(false);
         setRegistrations([]);
+        setGroups(null);
         setReview(null);
         setLatest(null);
         window.sessionStorage.removeItem(sessionKey);
@@ -96,7 +98,7 @@ export default function AdminGuestRegistration() {
 
   return <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 text-[#17332A]">
     <header className="flex flex-wrap items-center justify-between gap-4">
-      <div><h1 className="text-3xl font-black">Registro de huéspedes</h1><p className="mt-1 text-sm">Un enlace privado por reserva. El envío a la TRA funciona solo en simulación.</p></div>
+      <div><h1 className="text-3xl font-black">Registro de huéspedes</h1><p className="mt-1 text-sm">Registros del formulario único y enlaces privados por reserva.</p></div>
       <Link className={secondary} href="/admin">Volver al panel</Link>
     </header>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}
@@ -105,6 +107,27 @@ export default function AdminGuestRegistration() {
       <label className="block max-w-md text-sm font-semibold">Token del panel<input className={field} required type="password" autoComplete="current-password" value={token} onChange={e => setToken(e.target.value)} /></label>
       <button className={primary} disabled={busy}>Ingresar</button>
     </form> : <>
+      <section className={panel}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Grupos recibidos por el formulario único</h2>
+          <button className={secondary} disabled={busy} onClick={() => void run(async () => {
+            const result = await adminRequest<{ groups: GroupIntake[] }>(token, undefined, "groups");
+            setGroups(result.groups);
+          })}>{groups ? "Actualizar grupos" : "Cargar grupos"}</button>
+        </div>
+        <p className="text-sm">Información declarada por el huésped, pendiente de cotejar con la reserva.</p>
+        {groups?.length === 0 && <p className="text-sm">Aún no se han recibido grupos.</p>}
+        {!!groups?.length && <ul className="divide-y divide-stone-200">
+          {groups.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div><p className="font-semibold">{item.propertyName} · RNT {item.rnt}</p>
+              <p className="text-sm">{item.arrival} a {item.departure} · {item.guestCount} huéspedes{item.code ? ` · ${item.code}` : ""}</p>
+            </div>
+            <button className={secondary} disabled={busy} onClick={() => void run(async () => {
+              setReview(await adminRequest<{ registration: GroupIntake; guests: Guest[] }>(token, { action: "reviewGroup", id: item.id }));
+            })}>Ver huéspedes</button>
+          </li>)}
+        </ul>}
+      </section>
       <form className={panel} onSubmit={create}>
         <h2 className="text-xl font-bold">Crear enlace de registro</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -161,7 +184,7 @@ export default function AdminGuestRegistration() {
         </ul>
       </section>
       {review && <section className={panel}>
-        <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Huéspedes · {review.registration.code}</h2><button className={secondary} onClick={() => setReview(null)}>Cerrar</button></div>
+        <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Huéspedes · {review.registration.code ?? review.registration.propertyName}</h2><button className={secondary} onClick={() => setReview(null)}>Cerrar</button></div>
         <ol className="space-y-3">
           {review.guests.map((guest, index) => <li key={index} className="rounded-xl border p-3 text-sm">
             <p className="font-semibold">{index === 0 ? "Titular" : `Acompañante ${index}`} · {guest.names} {guest.surnames}</p>

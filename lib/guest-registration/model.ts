@@ -62,6 +62,17 @@ export type AdminRegistration = PublicRegistration & {
 
 export type SimulationResult = { rnt: number; primary: number; companions: number; requestsSent: 0 };
 
+export type GroupIntake = {
+  id: string;
+  propertyName: string;
+  rnt: number;
+  code: string | null;
+  arrival: string;
+  departure: string;
+  guestCount: number;
+  receivedAt: string;
+};
+
 export function colombiaDate(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota",
     year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
