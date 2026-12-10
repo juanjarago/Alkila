@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 import { guestProperties } from "@/lib/guest-registration/model";
 import { properties } from "@/lib/properties";
 
+const guestContact = { name: "José", phone: "3126200297" };
+
 const guides = {
   "los-cucus": {
     property: guestProperties[0],
-    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. Consulta la clave en el mensaje de bienvenida o con José.",
-    jacuzzi: "El jacuzzi se prepara antes de tu llegada y se mantiene climatizado durante la estadía. José puede ayudarte con los controles.",
+    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. Consulta la clave en el mensaje de bienvenida o con el encargado.",
+    jacuzzi: "El jacuzzi se prepara antes de tu llegada y se mantiene climatizado durante la estadía. El encargado puede ayudarte con los controles.",
     kitchen: "Hay asador, estufa de leña y horno de leña.",
     climate: "La habitación principal tiene aire acondicionado. Las demás habitaciones tienen ventiladores.",
     billiard: true,
@@ -17,7 +19,7 @@ const guides = {
   "los-cucus-2": {
     property: guestProperties[1],
     wifi: "Red Starlink, sin contraseña.",
-    jacuzzi: "Incluye tres horas de calefacción del jacuzzi por noche. Coordina el horario con José.",
+    jacuzzi: "Incluye tres horas de calefacción del jacuzzi por noche. Coordina el horario con el encargado.",
     kitchen: "Hay asador y estufa de leña.",
     climate: "Las cuatro habitaciones tienen aire acondicionado. Apágalo cuando la habitación esté desocupada.",
     billiard: false,
@@ -58,8 +60,8 @@ export default async function GuestGuide({ params }: GuideRoute) {
     {
       id: "llegada", icon: "📍", title: "Llegada y salida",
       text: [
-        "Ingreso desde las 3:00 p. m. y entrega de la casa antes de las 12:00 del mediodía. Avisa a José tu hora aproximada de llegada y coordina con él la entrega.",
-        "Consulta la ubicación y el contacto de José en las instrucciones de llegada de tu reserva. Si necesitas ayuda, escríbenos por el canal donde reservaste.",
+        "Ingreso desde las 3:00 p. m. y entrega de la casa antes de las 12:00 del mediodía. Comunica al encargado tu hora aproximada de llegada y coordina la entrega de la casa.",
+        "Consulta la ubicación en las instrucciones de llegada de tu reserva. Si necesitas ayuda, escríbenos por el canal donde reservaste.",
       ],
     },
     { id: "wifi", icon: "📶", title: "Wi-Fi", text: [guide.wifi] },
@@ -67,37 +69,37 @@ export default async function GuestGuide({ params }: GuideRoute) {
       id: "piscina", icon: "💧", title: "Piscina y jacuzzi",
       text: [
         guide.jacuzzi,
-        "José hace el mantenimiento de la piscina entre las 6:30 y las 7:00 a. m. Consulta con él cuándo puedes usarla tras un tratamiento.",
+        "El mantenimiento de la piscina se hace entre las 6:30 y las 7:00 a. m. Pregunta al encargado cuándo puedes usarla después de un tratamiento.",
         "Supervisa a los menores en todo momento. Evita los clavados y mantén el vidrio y los alimentos fuera del área de baño.",
       ],
     },
     {
       id: "seguridad", icon: "🌙", title: "Seguridad y convivencia",
       text: [
-        "Antes de descansar, avisa a José para asegurar los accesos y sigue sus indicaciones para usar la alarma. Cierra los vehículos y guarda los objetos de valor en las habitaciones.",
+        "Antes de descansar, coordina con el encargado el cierre de la casa. El encargado señala dónde están los dos teclados portátiles. El grupo arma y desarma la alarma siguiendo el manual del mensaje de bienvenida. Cierra los vehículos y guarda los objetos de valor en las habitaciones.",
         "Mantén un volumen moderado. Después de las 11:00 p. m. evita el ruido elevado. No se permiten equipos de sonido profesionales ni pólvora.",
       ],
     },
     {
       id: "casa", icon: "🏡", title: "Cocina, aire y entretenimiento",
       text: [
-        `${guide.kitchen} Puedes pedir leña a José. Si vas a usar carbón, tráelo contigo.`,
+        `${guide.kitchen} Puedes pedir leña al encargado. Si vas a usar carbón, tráelo contigo.`,
         guide.climate,
-        "Si necesitas ayuda con el televisor, Roku o el proyector, consúltale a José. Antes de salir, cierra las sesiones de streaming que hayas abierto.",
+        "Si necesitas ayuda con el televisor, Roku o el proyector, consulta al encargado. Antes de salir, cierra las sesiones de streaming que hayas abierto.",
         "Separa los residuos ordinarios y reciclables. Durante la noche, guarda los alimentos y mantén las bolsas de basura cerradas.",
       ],
     },
     {
       id: "servicios", icon: "🧺", title: "Agua y servicio doméstico",
       text: [
-        "La reserva incluye un botellón de agua potable. Cada botellón adicional cuesta $25.000 COP. Solicítalo a la administración y José lo entrega una vez confirmado el pago. Usa agua del botellón para beber.",
+        "La reserva incluye un botellón de agua potable. Cada botellón adicional cuesta $25.000 COP. Solicítalo a la administración y el encargado lo entrega una vez confirmado el pago. Usa agua del botellón para beber.",
         "Si necesitas apoyo de cocina o aseo, solicita el contacto con anticipación. La tarifa habitual es de $100.000 COP por ocho horas, según disponibilidad. Coordina la contratación y el pago con la persona que presta el servicio.",
       ],
     },
     {
       id: "visitas", icon: "🐾", title: "Mascotas y visitantes",
       text: [
-        "Registra las mascotas antes de venir. Mantenlas bajo supervisión y fuera de las piscinas, jacuzzis, camas y muebles. Si prefieres que los perros de la finca estén en su corral, pídeselo a José.",
+        "Registra las mascotas antes de venir. Mantenlas bajo supervisión y fuera de las piscinas, jacuzzis, camas y muebles. Si prefieres que los perros de la finca estén en su corral, pídeselo al encargado.",
         "Coordina y registra las visitas antes de su ingreso. El pasadía cuesta $30.000 COP por persona y termina antes de las 8:00 p. m. Consulta con la administración si alguien desea quedarse más tiempo.",
       ],
     },
@@ -142,6 +144,14 @@ export default async function GuestGuide({ params }: GuideRoute) {
             <div className="mt-2 max-w-prose space-y-2 leading-relaxed text-gray-700">
               {text.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             </div>
+            {id === "llegada" && (
+              <p id="contacto" className="mt-3 scroll-mt-24 font-semibold text-[#214636]">
+                WhatsApp del encargado ·{" "}
+                <Link href={`https://wa.me/57${guestContact.phone}`} className="underline underline-offset-4">
+                  {guestContact.name} · +57 {guestContact.phone.slice(0, 3)} {guestContact.phone.slice(3, 6)} {guestContact.phone.slice(6)}
+                </Link>
+              </p>
+            )}
             {links && links.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {links.map(({ label, href }) => <Link key={href} href={href} className={secondaryAction}>{label}</Link>)}
