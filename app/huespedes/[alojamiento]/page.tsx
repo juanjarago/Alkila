@@ -14,6 +14,7 @@ const guides = {
     jacuzzi: "El jacuzzi se prepara antes de tu llegada y se mantiene climatizado durante la estadía. El encargado puede ayudarte con los controles.",
     kitchen: "Hay asador, estufa de leña y horno de leña.",
     climate: "La habitación principal tiene aire acondicionado. Las demás habitaciones tienen ventiladores.",
+    entertainment: true,
     billiard: true,
   },
   "los-cucus-2": {
@@ -22,6 +23,7 @@ const guides = {
     jacuzzi: "Incluye tres horas de calefacción del jacuzzi por noche. Coordina el horario con el encargado.",
     kitchen: "Hay asador y estufa de leña.",
     climate: "Las cuatro habitaciones tienen aire acondicionado. Apágalo cuando la habitación esté desocupada.",
+    entertainment: false,
     billiard: false,
   },
 } as const;
@@ -85,10 +87,19 @@ export default async function GuestGuide({ params }: GuideRoute) {
       text: [
         `${guide.kitchen} Puedes pedir leña al encargado. Si vas a usar carbón, tráelo contigo.`,
         guide.climate,
-        "Si necesitas ayuda con el televisor, Roku o el proyector, consulta al encargado. Antes de salir, cierra las sesiones de streaming que hayas abierto.",
         "Separa los residuos ordinarios y reciclables. Durante la noche, guarda los alimentos y mantén las bolsas de basura cerradas.",
       ],
     },
+    ...(guide.entertainment ? [{
+      id: "entretenimiento", icon: "🎬", title: "Música y proyector",
+      text: [
+        "Conecta tu celular a la red Wi-Fi MERCUSYS del primer piso. Es abierta. El Roku Streambar está conectado a esa misma red.",
+        "Para escuchar música, abre tu reproductor favorito. Pulsa el botón para enviar audio o elegir un dispositivo y selecciona Roku Casa Grande. Si el dispositivo no aparece, confirma que tu celular esté conectado a MERCUSYS y que la app permita enviar audio al Roku.",
+        "Para ver YouTube, baja el telón con su control remoto y enciende el proyector con el suyo. El proyector ya está configurado. Abre YouTube en tu celular, toca el icono de transmitir y selecciona Roku Casa Grande.",
+        "El proyector es de uso exclusivo en la noche. Durante el día, la luz impide ver bien la imagen.",
+        "Al terminar, detén la transmisión. Si usaste el proyector, apágalo y sube el telón con sus controles. Si iniciaste sesión en alguna aplicación del Roku, ciérrala antes de entregar la casa.",
+      ],
+    }] : []),
     {
       id: "servicios", icon: "🧺", title: "Agua y servicio doméstico",
       text: [

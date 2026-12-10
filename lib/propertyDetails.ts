@@ -86,6 +86,7 @@ export const propertyDetails: Record<string, PropertyDetails> = {
       "Tiene una habitación en el primer piso pensada para personas que prefieren evitar escaleras.",
       "El segundo piso reúne 6 habitaciones, sala de estar, mirador y sala de fuego.",
       "El kiosco tiene estufa de leña, horno de barro, asador de parrilla y comedor en madera para reuniones.",
+      "Puedes enviar música y videos de YouTube desde tu celular al Roku Casa Grande por la red abierta MERCUSYS. El proyector con telón motorizado se usa exclusivamente de noche, porque la luz del día dificulta ver la imagen.",
     ],
     amenities: [
       "Piscina infinita privada",
@@ -95,7 +96,7 @@ export const propertyDetails: Record<string, PropertyDetails> = {
       "Cocina amplia equipada",
       "Wifi en dos redes",
       "Billar profesional",
-      "Bar, video beam y telón",
+      "Bar, Roku Streambar y proyector con telón motorizado (proyección solo de noche)",
       "Kiosco con cocina de leña, horno y asador",
       "Parqueadero cubierto para hasta 7 carros",
       "Frutales, senderos y zonas verdes",
