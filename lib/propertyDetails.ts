@@ -105,7 +105,7 @@ export const propertyDetails: Record<string, PropertyDetails> = {
     rules: [
       "Check-in flexible y salida antes de las 12:00 p.m.",
       "Se admiten mascotas con tarifa adicional.",
-      "El valor puede variar según la cantidad de huéspedes; desde el huésped 17 aplica tarifa adicional por persona y noche.",
+      "La tarifa para 16 huéspedes incluye hasta 16 personas. Del huésped 17 al 24, el adicional es de $90.000 COP por persona y noche.",
       "El cierre de la casa y activación de alarma se acuerda con el mayordomo.",
       "La finca cuenta con cámaras en zonas comunes y entradas por seguridad.",
       "El lago es para contemplación o pesca; no es apto para bañarse.",

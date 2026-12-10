@@ -90,7 +90,7 @@ export const DEFAULT_PRICING_RULES: PricingRule[] = [
     weekendNightCOP: 2900000,
     cleaningFeeCOP: 220000,
     includedGuests: 16,
-    extraGuestFeeCOP: 150000,
+    extraGuestFeeCOP: 90000,
     minNights: 2,
     minWeekdayNights: 2,
     minWeekendNights: 2,
