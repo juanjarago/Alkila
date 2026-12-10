@@ -266,7 +266,9 @@ export default function BookingBox({
     if (!pricingRule) return fallback;
     if (extraId === "pets") return formatCOP(pricingRule.petFeeCOP);
     if (extraId === "domestic_service") {
-      return `${formatCOP(pricingRule.domesticServiceFeePerDayCOP)} por día`;
+      const isLosCucus = property.slug === "finca-anapoima-22-personas" || property.slug === "casa-campestre-anapoima-16-personas";
+      const unit = isLosCucus ? "por jornada de 8 horas" : "por día";
+      return `${formatCOP(pricingRule.domesticServiceFeePerDayCOP)} ${unit}`;
     }
     if (extraId === "early_checkin") {
       return `${pricingRule.earlyCheckInPercent}% de una noche`;
