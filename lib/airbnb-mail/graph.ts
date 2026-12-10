@@ -1,5 +1,6 @@
 import { airbnbMailbox, classifyAirbnbNotice, processAirbnbMail } from "./parse";
 import { saveAirbnbNotice } from "./store";
+import { getVercelOidcToken } from "@vercel/oidc";
 
 const graphOrigin = "https://graph.microsoft.com";
 const inboxPath = `/v1.0/users/${encodeURIComponent(airbnbMailbox)}/mailFolders/inbox/messages`;
@@ -9,7 +10,11 @@ const messageIdFormat = /^[a-z0-9_+=/-]{1,512}$/i;
 const pageLimit = 10;
 const twoDays = 48 * 60 * 60 * 1000;
 
-type MailboxConfig = { tenant: string; client: string; secret: string; startAt: string };
+const entraAudience = "api://AzureADTokenExchange";
+const jwtBearer = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+type MailboxConfig = { tenant: string; client: string; startAt: string } & (
+  { auth: "vercel" } | { auth: "secret"; secret: string }
+);
 type GraphMessage = {
   id?: string;
   internetMessageId?: string;
@@ -25,9 +30,11 @@ export function mailboxConfig(env = process.env): MailboxConfig | null {
   const client = env.ALKILA_GRAPH_CLIENT_ID ?? "";
   const secret = env.ALKILA_GRAPH_CLIENT_SECRET ?? "";
   const start = env.ALKILA_AIRBNB_MAIL_START_AT ?? "";
-  if (!uuid.test(tenant) || !uuid.test(client) || !secret || !/^\d{4}-\d{2}-\d{2}T/.test(start) ||
+  if (!uuid.test(tenant) || !uuid.test(client) || !/^\d{4}-\d{2}-\d{2}T/.test(start) ||
       !Number.isFinite(Date.parse(start))) return null;
-  return { tenant, client, secret, startAt: new Date(start).toISOString() };
+  const settings = { tenant, client, startAt: new Date(start).toISOString() };
+  if (env.VERCEL_ENV === "production") return { ...settings, auth: "vercel" };
+  return secret && !env.VERCEL_ENV ? { ...settings, auth: "secret", secret } : null;
 }
 
 async function readJson<T>(url: string | URL, options: RequestInit) {
@@ -39,11 +46,22 @@ async function readJson<T>(url: string | URL, options: RequestInit) {
 }
 
 async function accessToken(config: MailboxConfig) {
+  const body = new URLSearchParams({
+    client_id: config.client,
+    scope: "https://graph.microsoft.com/.default",
+    grant_type: "client_credentials",
+  });
+  if (config.auth === "vercel") {
+    body.set("client_assertion_type", jwtBearer);
+    body.set("client_assertion", await getVercelOidcToken({ audience: entraAudience }));
+  } else {
+    body.set("client_secret", config.secret);
+  }
+
   const data = await readJson<{ access_token?: string; token_type?: string }>(
     `https://login.microsoftonline.com/${config.tenant}/oauth2/v2.0/token`, {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: config.client, client_secret: config.secret,
-        scope: "https://graph.microsoft.com/.default", grant_type: "client_credentials" }),
+      body,
     });
   if (!data.access_token || data.token_type?.toLowerCase() !== "bearer") {
     throw new Error("Microsoft no devolvió una credencial de aplicación válida.");

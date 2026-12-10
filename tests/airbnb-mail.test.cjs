@@ -8,7 +8,15 @@ const ts = require("typescript");
 
 const root = path.resolve(__dirname, "..");
 const oldLoad = Module._load;
+let oidcToken;
 Module._load = function (request, parent, isMain) {
+  if (request === "@vercel/oidc") {
+    return { getVercelOidcToken: async ({ audience }) => {
+      assert.equal(audience, "api://AzureADTokenExchange");
+      assert.ok(oidcToken);
+      return oidcToken;
+    } };
+  }
   return oldLoad.call(this, request.startsWith("@/") ? path.join(root, request.slice(2)) : request, parent, isMain);
 };
 Module._extensions[".ts"] = function (module, filename) {
@@ -51,6 +59,7 @@ const input = {
 
 let rows;
 beforeEach(() => {
+  oidcToken = null;
   process.env.AIRBNB_INBOUND_SECRET = key;
   process.env.SUPABASE_URL = "https://db.example.invalid";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "mock-db-key";
@@ -157,7 +166,7 @@ const sourceAddress = { emailAddress: { address: "automated@airbnb.com" } };
 const bookingCard = { id: "mock-confirmation", subject: input.subject, from: sourceAddress,
   receivedDateTime: input.receivedAt };
 
-function graphMock(pages, messages) {
+function graphMock(pages, messages, checkCredentials = () => {}) {
   const save = global.fetch;
   const activity = [];
   global.fetch = async (address, options) => {
@@ -167,6 +176,7 @@ function graphMock(pages, messages) {
       assert.equal(url.pathname, "/" + graphSettings.ALKILA_GRAPH_TENANT_ID + "/oauth2/v2.0/token");
       assert.equal(options.method, "POST");
       assert.equal(options.body.get("grant_type"), "client_credentials");
+      checkCredentials(options.body);
       return Response.json({ access_token: "mock-access-token", token_type: "Bearer" });
     }
     if (url.hostname === "graph.microsoft.com") {
@@ -186,6 +196,20 @@ function graphMock(pages, messages) {
   };
   return activity;
 }
+
+test("Vercel production exchanges an assertion for scoped Graph access without a secret", async () => {
+  oidcToken = "synthetic-vercel-assertion";
+  const activity = graphMock({ initial: { value: [] } }, {}, body => {
+    assert.equal(body.get("client_assertion"), oidcToken);
+    assert.equal(body.get("client_assertion_type"), "urn:ietf:params:oauth:client-assertion-type:jwt-bearer");
+    assert.equal(body.has("client_secret"), false);
+  });
+  assert.equal(mailboxConfig({ ...graphSettings, VERCEL_ENV: "preview" }), null);
+  const config = mailboxConfig({ ...graphSettings, VERCEL_ENV: "production" });
+  assert.equal((await syncAirbnbMailbox(config, now)).traRequests, 0);
+  assert.equal(activity.length, 2);
+  assert.equal(rows.size, 0);
+});
 
 test("Graph can ingest both houses, skip unrelated mail and replay without writing twice", async () => {
   const updated = { ...bookingCard, id: "mock-update", subject: "Reservación actualizada" };
