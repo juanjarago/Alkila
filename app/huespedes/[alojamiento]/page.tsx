@@ -10,7 +10,7 @@ const guestContact = { name: "José", phone: "3126200297" };
 const guides = {
   "los-cucus": {
     property: guestProperties[0],
-    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. Consulta la clave en el mensaje de bienvenida o con el encargado.",
+    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. La contraseña está en el mensaje de bienvenida de Airbnb.",
     jacuzzi: "El jacuzzi se prepara antes de tu llegada y se mantiene climatizado durante la estadía. El encargado puede ayudarte con los controles.",
     kitchen: "Hay asador, estufa de leña y horno de leña.",
     climate: "La habitación principal tiene aire acondicionado. Las demás habitaciones tienen ventiladores.",
@@ -72,7 +72,7 @@ export default async function GuestGuide({ params }: GuideRoute) {
       text: [
         guide.jacuzzi,
         "El mantenimiento de la piscina se hace entre las 6:30 y las 7:00 a. m. Pregunta al encargado cuándo puedes usarla después de un tratamiento.",
-        "Supervisa a los menores en todo momento. Evita los clavados y mantén el vidrio y los alimentos fuera del área de baño.",
+        "Supervisa a los menores en todo momento. En el área de la piscina y el jacuzzi están prohibidos los clavados, la comida y los vasos.",
       ],
     },
     {
