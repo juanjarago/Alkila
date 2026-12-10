@@ -15,6 +15,7 @@ const guides = {
     kitchen: "Hay asador, estufa de leña y horno de leña.",
     climate: "La habitación principal tiene aire acondicionado. Las demás habitaciones tienen ventiladores.",
     entertainment: true,
+    waste: "Deposita los residuos ordinarios en la caneca de la cocina.",
     billiard: true,
   },
   "los-cucus-2": {
@@ -24,6 +25,7 @@ const guides = {
     kitchen: "Hay asador y estufa de leña.",
     climate: "Las cuatro habitaciones tienen aire acondicionado. Apágalo cuando la habitación esté desocupada.",
     entertainment: false,
+    waste: "La caneca para residuos ordinarios está en el cajón junto al lavaplatos.",
     billiard: false,
   },
 } as const;
@@ -71,8 +73,9 @@ export default async function GuestGuide({ params }: GuideRoute) {
       id: "piscina", icon: "💧", title: "Piscina y jacuzzi",
       text: [
         guide.jacuzzi,
+        "Para manejar los mandos de la piscina o el jacuzzi, consulta al encargado.",
         "El mantenimiento de la piscina se hace entre las 6:30 y las 7:00 a. m. Pregunta al encargado cuándo puedes usarla después de un tratamiento.",
-        "Supervisa a los menores en todo momento. En el área de la piscina y el jacuzzi están prohibidos los clavados, la comida y los vasos.",
+        "Supervisa a los menores en todo momento. En el área de la piscina y el jacuzzi están prohibidos los clavados, la comida y los vasos de vidrio.",
       ],
     },
     {
@@ -87,7 +90,8 @@ export default async function GuestGuide({ params }: GuideRoute) {
       text: [
         `${guide.kitchen} Puedes pedir leña al encargado. Si vas a usar carbón, tráelo contigo.`,
         guide.climate,
-        "Separa los residuos ordinarios y reciclables. Durante la noche, guarda los alimentos y mantén las bolsas de basura cerradas.",
+        "Usa el asador en la zona BBQ y vigila el fuego mientras esté encendido. Usa guantes térmicos para manipular partes calientes. Al terminar, deja de añadir combustible y avisa al encargado si quedan brasas. Espera a que las cenizas estén completamente frías antes de manipularlas.",
+        ...(guide.billiard ? ["Coordina el encendido del horno de leña con el encargado. Usa guantes térmicos y utensilios largos. Mantén a los menores alejados de la boca del horno y deja que se enfríe antes de limpiarlo."] : []),
       ],
     },
     ...(guide.entertainment ? [{
@@ -101,10 +105,19 @@ export default async function GuestGuide({ params }: GuideRoute) {
       ],
     }] : []),
     {
-      id: "servicios", icon: "🧺", title: "Agua y servicio doméstico",
+      id: "servicios", icon: "🧺", title: "Servicio doméstico",
       text: [
-        "La reserva incluye un botellón de agua potable. Cada botellón adicional cuesta $25.000 COP. Solicítalo a la administración y el encargado lo entrega una vez confirmado el pago. Usa agua del botellón para beber.",
-        "Si necesitas apoyo de cocina o aseo, solicita el contacto con anticipación. La tarifa habitual es de $100.000 COP por ocho horas, según disponibilidad. Coordina la contratación y el pago con la persona que presta el servicio.",
+        "Si necesitas apoyo de cocina o aseo, solicita el contacto con anticipación. La tarifa habitual es de $100.000 COP por una jornada de ocho horas, según disponibilidad. Coordina la contratación y el pago con la persona que presta el servicio.",
+      ],
+    },
+    {
+      id: "agua-residuos", icon: "💧", title: "Agua y residuos",
+      text: [
+        "Usa agua del botellón para beber. El agua de la llave no es para consumo directo. Cada reserva incluye un botellón de cortesía. Cada adicional cuesta $25.000 COP. Solicítalo a la administración y el encargado lo entrega después de confirmar el pago.",
+        "Toma duchas cortas y cierra la llave mientras enjabonas la loza. Ábrela solo para enjuagar. Si ves una fuga o una llave que gotea, avisa al encargado.",
+        guide.waste,
+        "Deposita el vidrio, el cartón, las latas y las botellas plásticas en la caneca acanalada de reciclaje. Deja los envases limpios y vacíos. Pregunta al encargado dónde depositar las sobras de comida y usa las papeleras del baño para los residuos sanitarios.",
+        "Mantén las bolsas cerradas y guarda la comida. De noche, deja las bolsas y los alimentos dentro de la casa. Avisa al encargado cuando se llene la caneca para coordinar la recolección.",
       ],
     },
     {
@@ -116,7 +129,7 @@ export default async function GuestGuide({ params }: GuideRoute) {
     },
     ...(guide.billiard ? [{
       id: "billar", icon: "🎱", title: "Billar de tres bandas",
-      text: ["Coordina con la administración el uso de la mesa y revisa las instrucciones antes de jugar."],
+      text: ["Coordina el préstamo con el encargado. Antes de recibir los accesorios, revisa el estado de la mesa, toma las fotos, firma el acta y entrega el depósito de $300.000 COP."],
       links: [{ label: "Instrucciones del billar", href: "/huespedes/billar" }],
     }] : []),
   ];
