@@ -10,7 +10,7 @@ const guestContact = { name: "José", phone: "3126200297" };
 const guides = {
   "los-cucus": {
     property: guestProperties[0],
-    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. La contraseña está en el mensaje de bienvenida de Airbnb.",
+    wifi: "Primer piso: MERCUSYS, sin contraseña. Segundo piso: Arborada. Contraseña: 1qasde32.",
     jacuzzi: "El jacuzzi se prepara antes de tu llegada y se mantiene climatizado durante la estadía. El encargado puede ayudarte con los controles.",
     kitchen: "Hay asador, estufa de leña y horno de leña.",
     climate: "La habitación principal tiene aire acondicionado. Las demás habitaciones tienen ventiladores.",
