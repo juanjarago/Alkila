@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { guestProperties } from "@/lib/guest-registration/model";
+import { pingPongForms } from "@/lib/ping-pong";
 import { properties } from "@/lib/properties";
 
 const guestContact = { name: "José", phone: "3126200297" };
@@ -131,6 +132,11 @@ export default async function GuestGuide({ params }: GuideRoute) {
       id: "billar", icon: "🎱", title: "Billar de tres bandas",
       text: ["Coordina el préstamo con el encargado. Antes de recibir los accesorios, revisa el estado de la mesa, toma las fotos, firma el acta y entrega el depósito de $300.000 COP."],
       links: [{ label: "Instrucciones del billar", href: "/huespedes/billar" }],
+    }] : []),
+    ...(guide.property.slug === guides["los-cucus"].property.slug && pingPongForms ? [{
+      id: "ping-pong", icon: "🏓", title: "Ping-pong",
+      text: ["Coordina el préstamo con el encargado. El depósito reembolsable es de $50.000 COP. Arma la mesa para jugar en un lugar seco y a la sombra, y guárdala bajo techo al terminar."],
+      links: [{ label: "Reglamento y actas de ping-pong", href: "/huespedes/ping-pong" }],
     }] : []),
   ];
 
