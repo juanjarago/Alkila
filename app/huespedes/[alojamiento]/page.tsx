@@ -135,7 +135,7 @@ export default async function GuestGuide({ params }: GuideRoute) {
     }] : []),
     ...(guide.property.slug === guides["los-cucus"].property.slug && pingPongForms ? [{
       id: "ping-pong", icon: "🏓", title: "Ping-pong",
-      text: ["Coordina el préstamo con el encargado. El depósito reembolsable es de $50.000 COP. Arma la mesa para jugar en un lugar seco y a la sombra, y guárdala bajo techo al terminar."],
+      text: ["Coordina el préstamo con el encargado. El depósito reembolsable es de $50.000 COP y se entrega en efectivo, DaviPlata o Nequi. Arma la mesa para jugar en un lugar seco y a la sombra, y guárdala bajo techo al terminar."],
       links: [{ label: "Reglamento y actas de ping-pong", href: "/huespedes/ping-pong" }],
     }] : []),
   ];

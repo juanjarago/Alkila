@@ -27,6 +27,13 @@ export default function PingPongPage() {
           </nav>
         )}
       </header>
+      <section aria-labelledby="pago-deposito" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
+        <h2 id="pago-deposito" className="text-xl font-bold text-[#214636]">Cómo entregar el depósito</h2>
+        <p className="mt-3 text-gray-700">
+          Coordina con el encargado cómo entregar los <strong>$50.000 COP</strong>. Puedes dárselos en <strong>efectivo</strong> o enviarlos por <strong>DaviPlata</strong> o <strong>Nequi</strong> a los datos que te indique. Si haces una transferencia, muéstrale el comprobante.
+        </p>
+        <p className="mt-3 text-gray-700">El encargado verifica el depósito y el acta firmada antes de entregar los accesorios.</p>
+      </section>
       <section aria-labelledby="cuidado" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
         <h2 id="cuidado" className="text-xl font-bold text-[#214636]">Uso y cuidado de la mesa</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
@@ -39,6 +46,7 @@ export default function PingPongPage() {
       <section aria-labelledby="deposito" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
         <h2 id="deposito" className="text-xl font-bold text-[#214636]">Devolución del depósito</h2>
         <p className="mt-3 text-gray-700">Antes de salir, devuelve los accesorios al encargado y revisen juntos el estado de la mesa. Dejen fotos, descuentos y saldo reembolsado en el acta de devolución.</p>
+        <p className="mt-3 text-gray-700">Tras la revisión, el encargado devuelve de inmediato el saldo que corresponda por el mismo medio en que se entregó el depósito.</p>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
           <li>Si todo se devuelve completo y en el mismo estado, se reembolsan <strong>$50.000 COP</strong>.</li>
           <li>Se descuentan <strong>$5.000 COP por cada pelota dañada</strong>. Si se daña la única pelota entregada, se reembolsan $45.000 COP.</li>
@@ -49,7 +57,7 @@ export default function PingPongPage() {
         <>
           <section id="entrega" aria-labelledby="entrega-titulo" className="scroll-mt-24 space-y-3">
             <h2 id="entrega-titulo" className="text-xl font-bold text-[#214636]">Acta de entrega</h2>
-            <p className="text-gray-700">Ten a mano el número de reserva. Registra el estado inicial y las fotos, y firma el compromiso antes de recibir los accesorios.</p>
+            <p className="text-gray-700">Ten a mano el número de reserva. Registra el estado inicial y las fotos, firma el compromiso y coordina el depósito con el encargado antes de recibir los accesorios.</p>
             <LoanForm formId={pingPongForms.deliveryFormId} title="Ping-pong de Los Cucús · Acta de entrega" linkLabel="Abrir el acta de entrega en otra pestaña" />
           </section>
           <section id="devolucion" aria-labelledby="devolucion-titulo" className="scroll-mt-24 space-y-3">
