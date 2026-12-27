@@ -1,41 +1,73 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BilliardForm } from "@/components/guests/BilliardForm";
+import { LoanForm } from "@/components/guests/LoanForm";
+
+const RETURN_FORM_ID = "263094083135051";
 
 export const metadata: Metadata = {
-  title: "Entrega de billar | Casa Grande | Alkila",
-  description: "Préstamo de la mesa de billar exclusivo para huéspedes de Casa Grande. Revisa la mesa, registra sus fotos y firma el acta.",
+  title: "Préstamo de billar | Los Cucús | Alkila",
+  description: "Reglamento y actas de entrega y devolución de la mesa de billar de Los Cucús.",
   robots: { index: false, follow: true },
 };
 
 export default function BilliardPage() {
   return (
-    <main className="px-3 pb-12 pt-6 sm:px-6 sm:pt-10">
-      <div className="mx-auto max-w-3xl">
+    <main className="mx-auto max-w-3xl space-y-8 px-4 pb-16 pt-7 sm:px-6">
+      <header>
         <Link
-          href="/"
-          className="inline-flex min-h-11 items-center text-sm font-bold text-[#4B544D] underline-offset-4 hover:underline"
+          href="/huespedes/los-cucus"
+          className="inline-flex min-h-11 items-center font-semibold text-[#214636] underline underline-offset-4"
         >
-          ← Volver a Alkila
+          ← Guía de Los Cucús
         </Link>
-        <header className="mb-6 mt-3 sm:mb-8">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#66752F]">
-            Exclusivo para huéspedes de Casa Grande
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-[#17332A] sm:text-4xl">
-            Préstamo de la mesa de billar · Casa Grande
-          </h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-[#4B544D]">
-            Este préstamo corresponde únicamente a Casa Grande. Antes de jugar, revisa la mesa y sus accesorios, toma las fotos y
-            firma el acta. Ten a mano el número de reserva de la app donde reservaste.
-          </p>
-        </header>
-        <BilliardForm />
-        <p className="mt-8 text-center text-sm leading-6 text-[#4B544D]">
-          Al terminar, la administración revisará contigo la mesa y sus accesorios
-          para registrar la devolución.
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#17332A] sm:text-4xl">
+          Préstamo de la mesa de billar
+        </h1>
+        <p className="mt-3 text-gray-700">
+          El préstamo es exclusivo para huéspedes de Los Cucús y requiere un depósito reembolsable de{" "}
+          <strong>$300.000 COP</strong>.
         </p>
-      </div>
+        <nav aria-label="Actas de billar" className="mt-4 flex flex-wrap gap-3 font-semibold text-[#214636]">
+          <a href="#entrega" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Solicitar préstamo
+          </a>
+          <a href="#devolucion" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            Registrar devolución
+          </a>
+        </nav>
+      </header>
+
+      <section aria-labelledby="deposito" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
+        <h2 id="deposito" className="text-xl font-bold text-[#214636]">Devolución del depósito</h2>
+        <p className="mt-3 text-gray-700">
+          Revisa la mesa y los accesorios con el encargado. Si todo se devuelve sin daños nuevos atribuibles al
+          préstamo, se reembolsan los <strong>$300.000 COP</strong> de inmediato por el mismo medio.
+          Si se comprueba un daño nuevo atribuible al préstamo, se retiene el depósito completo.
+        </p>
+      </section>
+
+      <section id="entrega" aria-labelledby="entrega-titulo" className="scroll-mt-24 space-y-3">
+        <h2 id="entrega-titulo" className="text-xl font-bold text-[#214636]">Acta de entrega</h2>
+        <p className="text-gray-700">
+          Ten a mano el número de reserva. Antes de jugar, revisa la mesa y los accesorios, registra su estado
+          con fotos y firma el acta con el encargado.
+        </p>
+        <BilliardForm />
+      </section>
+
+      <section id="devolucion" aria-labelledby="devolucion-titulo" className="scroll-mt-24 space-y-3">
+        <h2 id="devolucion-titulo" className="text-xl font-bold text-[#214636]">Acta de devolución</h2>
+        <p className="text-gray-700">
+          Diligencia esta acta con el encargado al terminar el préstamo. Usa el mismo número de reserva y
+          compara el estado final de la mesa y los accesorios con el acta de entrega.
+        </p>
+        <LoanForm
+          formId={RETURN_FORM_ID}
+          title="Billar de Los Cucús · Acta de devolución"
+          linkLabel="Abrir el acta de devolución en otra pestaña"
+        />
+      </section>
     </main>
   );
 }
