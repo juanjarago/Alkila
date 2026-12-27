@@ -18,7 +18,7 @@ export default function PingPongPage() {
         </Link>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#17332A] sm:text-4xl">Préstamo de la mesa de ping-pong</h1>
         <p className="mt-3 text-gray-700">
-          El préstamo es gratuito. El encargado entrega la mesa, las raquetas y una pelota en buen estado después de verificar el acta firmada y el depósito reembolsable de <strong>$50.000 COP</strong>.
+          El préstamo es gratuito. El encargado entrega la mesa, las raquetas y una pelota en buen estado después de verificar el acta firmada y el depósito reembolsable de <strong>$100.000 COP</strong>.
         </p>
         {pingPongForms && (
           <nav aria-label="Actas de ping-pong" className="mt-4 flex flex-wrap gap-3 font-semibold text-[#214636]">
@@ -30,7 +30,7 @@ export default function PingPongPage() {
       <section aria-labelledby="pago-deposito" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
         <h2 id="pago-deposito" className="text-xl font-bold text-[#214636]">Cómo entregar el depósito</h2>
         <p className="mt-3 text-gray-700">
-          Coordina con el encargado cómo entregar los <strong>$50.000 COP</strong>. Puedes dárselos en <strong>efectivo</strong> o enviarlos por <strong>DaviPlata</strong> o <strong>Nequi</strong> a los datos que te indique. Si haces una transferencia, muéstrale el comprobante.
+          Coordina con el encargado cómo entregar los <strong>$100.000 COP</strong>. Puedes dárselos en <strong>efectivo</strong> o enviarlos por <strong>DaviPlata</strong> o <strong>Nequi</strong> a los datos que te indique. Si haces una transferencia, muéstrale el comprobante.
         </p>
         <p className="mt-3 text-gray-700">El encargado verifica el depósito y el acta firmada antes de entregar los accesorios.</p>
       </section>
@@ -48,9 +48,9 @@ export default function PingPongPage() {
         <p className="mt-3 text-gray-700">Antes de salir, devuelve los accesorios al encargado y revisen juntos el estado de la mesa. Dejen fotos, descuentos y saldo reembolsado en el acta de devolución.</p>
         <p className="mt-3 text-gray-700">Tras la revisión, el encargado devuelve de inmediato el saldo que corresponda por el mismo medio en que se entregó el depósito.</p>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
-          <li>Si todo se devuelve completo y en el mismo estado, se reembolsan <strong>$50.000 COP</strong>.</li>
-          <li>Se descuentan <strong>$5.000 COP por cada pelota dañada</strong>. Si se daña la única pelota entregada, se reembolsan $45.000 COP.</li>
-          <li>Si falta alguna raqueta o hay un rayón, golpe u otro daño nuevo en la mesa, se descuenta el <strong>depósito completo de $50.000 COP</strong>. Ese monto cubre todos los descuentos del préstamo.</li>
+          <li>Si todo se devuelve completo y en el mismo estado, se reembolsan <strong>$100.000 COP</strong>.</li>
+          <li>Se descuentan <strong>$5.000 COP por cada pelota dañada</strong>. Si se daña la única pelota entregada, se reembolsan $95.000 COP.</li>
+          <li>Si falta alguna raqueta o hay un rayón, golpe u otro daño nuevo en la mesa, se descuenta el <strong>depósito completo de $100.000 COP</strong>. Ese monto cubre todos los descuentos del préstamo.</li>
         </ul>
       </section>
       {pingPongForms ? (
