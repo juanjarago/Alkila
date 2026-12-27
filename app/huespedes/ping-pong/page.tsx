@@ -30,7 +30,7 @@ export default function PingPongPage() {
       <section aria-labelledby="pago-deposito" className="rounded-2xl border border-[#dce6d9] bg-white p-5 sm:p-6">
         <h2 id="pago-deposito" className="text-xl font-bold text-[#214636]">Cómo entregar el depósito</h2>
         <p className="mt-3 text-gray-700">
-          Coordina con el encargado cómo entregar los <strong>$100.000 COP</strong>. Puedes dárselos en <strong>efectivo</strong> o enviarlos por <strong>DaviPlata</strong> o <strong>Nequi</strong> a los datos que te indique. Si haces una transferencia, muéstrale el comprobante.
+          Coordina con el encargado cómo entregar los <strong>$100.000 COP</strong>. Puedes dárselos en <strong>efectivo</strong> o enviarlos por <strong>Nequi</strong>, <strong>DaviPlata</strong> o <strong>llave Bre-B</strong>. Antes de transferir, pídele al encargado los datos de destino y, si eliges Bre-B, confirma con él la llave registrada. Muéstrale el comprobante.
         </p>
         <p className="mt-3 text-gray-700">El encargado verifica el depósito y el acta firmada antes de entregar los accesorios.</p>
       </section>
