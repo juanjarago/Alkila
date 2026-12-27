@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BilliardForm } from "@/components/guests/BilliardForm";
-import { LoanForm } from "@/components/guests/LoanForm";
 
 const RETURN_FORM_ID = "263094083135051";
 
@@ -62,7 +61,7 @@ export default function BilliardPage() {
           Diligencia esta acta con el encargado al terminar el préstamo. Usa el mismo número de reserva y
           compara el estado final de la mesa y los accesorios con el acta de entrega.
         </p>
-        <LoanForm
+        <BilliardForm
           formId={RETURN_FORM_ID}
           title="Billar de Los Cucús · Acta de devolución"
           linkLabel="Abrir el acta de devolución en otra pestaña"
